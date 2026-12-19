@@ -1,1 +1,67 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>DOWNLOADX</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;align-items:center;
+ padding:20px
+}
+.app{width:100%;max-width:430px}
+.logo{text-align:center;font-size:34px;font-weight:900;
+ color:#39d5ff;margin-bottom:8px}
+.sub{text-align:center;color:#8995aa;margin-bottom:35px}
+.panel{background:#141d30;border:1px solid #263650;
+ border-radius:20px;padding:22px}
+h2{font-size:20px}
+input{width:100%;padding:16px;border-radius:12px;
+ border:1px solid #34445e;background:#0b1424;
+ color:white;font-size:15px;outline:none}
+button{width:100%;padding:16px;margin-top:15px;
+ border:0;border-radius:12px;background:#13bce8;
+ color:#06101c;font-weight:bold;font-size:16px}
+button:active{opacity:.7}
+#status{color:#a8b6cc;font-size:13px;
+ text-align:center;margin-top:18px}
+.footer{text-align:center;color:#65738a;
+ font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="logo">DOWNLOADX</div>
+ <div class="sub">Your Smart Download Hub</div>
+ <div class="panel">
+  <h2>Download Center</h2>
+  <p style="color:#8995aa">Paste a direct download link</p>
+  <input id="url" type="url" placeholder="https://example.com/file.zip">
+  <button onclick="downloadFile()">DOWNLOAD</button>
+  <div id="status">Ready to download</div>
+ </div>
+ <div class="footer">DOWNLOADX • Version 1.0</div>
+</div>
+<script>
+function downloadFile(){
+ const url=document.getElementById('url').value.trim();
+ const status=document.getElementById('status');
+ try{
+  const parsed=new URL(url);
+  if(parsed.protocol!=='https:' && parsed.protocol!=='http:')
+   throw new Error();
+  status.textContent='Opening download link...';
+  window.location.href=parsed.href;
+ }catch(e){
+  status.textContent='Please enter a valid download URL.';
+ }
+}
+</script>
+</body>
+</html>
+
