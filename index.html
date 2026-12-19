@@ -1,1 +1,76 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>DOWNLOADX</title>
+<style>
+body {
+  margin:0;
+  padding:22px;
+  background:#090d18;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+.app {max-width:500px;margin:auto}
+h1 {color:#38d9ff;text-align:center}
+p {color:#aab7ca}
+.panel {
+  background:#17243a;
+  padding:20px;
+  border-radius:16px;
+  margin-top:20px;
+}
+input,button {
+  box-sizing:border-box;
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border-radius:10px;
+  font-size:15px;
+}
+input {
+  background:#0b1424;
+  border:1px solid #34445e;
+  color:white;
+}
+button {
+  background:#13bce8;
+  border:0;
+  font-weight:bold;
+}
+progress {width:100%;margin-top:15px}
+#status {color:#38d9ff}
+.download-item {margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>DOWNLOADX</h1>
+  <p style="text-align:center">Universal Download Manager</p>
+
+  <div class="panel">
+    <h3>Magnet Link</h3>
+    <input id="magnet" placeholder="Paste magnet link here">
+    <button id="startTorrent">START TORRENT</button>
+  </div>
+
+  <div class="panel">
+    <h3>Upload Torrent File</h3>
+    <input id="torrentFile" type="file" accept=".torrent">
+  </div>
+
+  <div class="panel">
+    <h3>Download Progress</h3>
+    <progress id="progress" value="0" max="100"></progress>
+    <p id="status">Ready</p>
+    <div id="downloads"></div>
+  </div>
+</div>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>
+
