@@ -1,1 +1,17 @@
 
+{
+  "name": "downloadx",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DOWNLOADX Universal Download Manager",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "webtorrent": "^2.5.19",
+    "vite": "^6.4.1"
+  },
+  "devDependencies": {}
+}
+
