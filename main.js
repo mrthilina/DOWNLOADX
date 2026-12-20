@@ -184,8 +184,8 @@ function setupDirectDownload() {
     const link = document.createElement('a')
     link.href = parsed.href
     link.textContent = 'Open / save download'
-    link.rel = 'noopener'
-    link.target = '_blank'
+    link.download = ''
+    link.target = '_self'
     link.style.display = 'block'
     link.style.marginTop = '12px'
     link.style.color = '#38d9ff'
