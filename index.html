@@ -71,11 +71,21 @@
     <section class="panel">
       <h3>Download Progress</h3>
       <progress id="progress" value="0" max="100"></progress>
-      <p id="status" role="status" aria-live="polite">Ready</p>
+      <p id="status" role="status" aria-live="polite">Loading DOWNLOADX engine…</p>
       <div id="downloads"></div>
     </section>
   </main>
 
+  <script>
+    window.addEventListener('error', (event) => {
+      const status = document.getElementById('status')
+      if (status) status.textContent = 'App error: ' + (event.message || 'A script failed to load')
+    })
+    window.addEventListener('unhandledrejection', (event) => {
+      const status = document.getElementById('status')
+      if (status) status.textContent = 'App loading error: ' + (event.reason?.message || String(event.reason))
+    })
+  </script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
