@@ -1,4 +1,4 @@
-import WebTorrent from 'https://esm.sh/webtorrent@3.0.21/dist/webtorrent.min.js'
+import WebTorrent from 'https://esm.sh/webtorrent/dist/webtorrent.min.js'
 
 const statusElement = document.getElementById('status')
 
