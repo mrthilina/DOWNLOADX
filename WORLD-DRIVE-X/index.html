@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>WORLD DRIVE X</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111b;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 7px #0009}.brand{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;font-weight:950;letter-spacing:2px;font-size:15px}.mission{position:absolute;top:48px;left:16px;font-size:10px;letter-spacing:1.3px;color:#d9e6ef}.speed{position:absolute;right:18px;top:max(12px,env(safe-area-inset-top));font-size:30px;font-weight:900;text-align:right}.speed small{display:block;font-size:9px;letter-spacing:2px}.bar{position:absolute;top:90px;right:18px;width:90px;height:3px;background:#ffffff55}.bar i{display:block;height:100%;width:0;background:#ef3847}
+#controls{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;padding:0 18px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}.cluster{display:flex;gap:10px}.control{width:64px;height:64px;border:1px solid #ffffff70;border-radius:50%;background:#091522b8;color:white;font-size:24px;font-weight:800;backdrop-filter:blur(8px);touch-action:none}.pedal{width:70px;height:78px;border-radius:18px;font-size:11px;letter-spacing:1px}.control:active{background:#d52c40c9;transform:scale(.96)}
+#reset{position:absolute;right:18px;top:112px;pointer-events:auto;border:1px solid #fff7;border-radius:20px;padding:8px 12px;background:#091522aa;color:white;font-size:10px}
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:28px;background:linear-gradient(180deg,#06111bdc,#06111b88 60%,#06111bdd);z-index:4;text-align:center}#intro .panel{max-width:420px}#intro .eyebrow{font-size:10px;letter-spacing:4px;color:#f05a65;font-weight:800}#intro h1{font-size:clamp(30px,8vw,52px);line-height:.98;margin:12px 0;font-weight:1000;letter-spacing:-1.5px}#intro p{color:#d3dce5;font-size:13px;line-height:1.6}#start{border:0;border-radius:6px;background:#df293c;color:#fff;font-weight:900;letter-spacing:1.5px;padding:15px 28px;margin-top:12px}#intro .note{font-size:10px;color:#b5c1cc;margin-top:14px}
+@media(min-width:700px){.control{width:76px;height:76px}.pedal{height:88px;width:84px}#controls{padding:0 6vw}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div class="brand">WORLD DRIVE X</div><div class="mission" id="mission">CHAPTER 01 · THE FIRST RUN</div><div class="speed"><span id="speedNum">000</span><small>KM/H</small></div><div class="bar"><i id="speedBar"></i></div><button id="reset">RESET CAR</button>
+<div id="controls"><div class="cluster"><button class="control" id="left">‹</button><button class="control" id="right">›</button></div><div class="cluster"><button class="control pedal" id="brake">BRAKE</button><button class="control pedal" id="gas">THROTTLE</button></div></div></div>
+<div id="intro"><div class="panel"><div class="eyebrow">A NEW STREET RACING STORY</div><h1>WORLD<br>DRIVE X</h1><p>CHAPTER 01 — THE FIRST RUN<br>You arrive in a city where reputation is everything. One car. One chance. Make your name on the coast road.</p><button id="start">START ENGINE</button><div class="note">EARLY PLAYABLE PROTOTYPE · INTERNET REQUIRED</div></div></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
