@@ -1,6 +1,4 @@
-import WebTorrent from 'webtorrent'
-
-const client = new WebTorrent()
+const client = new window.WebTorrent()
 
 const magnetInput = document.getElementById('magnet')
 const torrentInput = document.getElementById('torrentFile')
