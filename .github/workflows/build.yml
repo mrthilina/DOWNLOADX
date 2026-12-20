@@ -73,6 +73,10 @@ jobs:
                   versionCode 1
                   versionName '1.0'
               }
+              }
+          
+          dependencies {
+              implementation 'com.google.android.gms:play-services-ads:25.6.0'
           }
           EOF
 
@@ -80,6 +84,9 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="DOWNLOADX">
+                  <meta-data
+                      android:name="com.google.android.gms.ads.APPLICATION_ID"
+                      android:value="ca-app-pub-3940256099942544~3347511713"/>
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
@@ -100,55 +107,53 @@ jobs:
           import android.net.*;
           import android.app.DownloadManager;
           import android.os.Environment;
+          import com.google.android.gms.ads.*;
+          import com.google.android.gms.ads.AdRequest;
+          import com.google.android.gms.ads.AdView;
+          import com.google.android.gms.ads.AdSize;
 
           public class MainActivity extends Activity {
               WebView web;
-              EditText url;
+              AdView adView;
               public void onCreate(Bundle b) {
                   super.onCreate(b);
+                  MobileAds.initialize(this, status -> {});
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(1);
-                  root.setPadding(12,12,12,0);
-                  root.setBackgroundColor(0xFF101827);
-                  TextView title = new TextView(this);
-                  title.setText("DOWNLOADX");
-                  title.setTextSize(25);
-                  title.setTextColor(-1);
-                  root.addView(title);
-                  LinearLayout bar = new LinearLayout(this);
-                  url = new EditText(this);
-                  url.setSingleLine(true);
-                  url.setText("https://www.google.com");
-                  bar.addView(url,new LinearLayout.LayoutParams(0,-2,1));
-                  Button go = new Button(this);
-                  go.setText("GO");
-                  bar.addView(go);
-                  root.addView(bar);
+                  root.setBackgroundColor(0xFF090D18);
                   web = new WebView(this);
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
+                  web.getSettings().setAllowFileAccess(false);
                   web.setWebViewClient(new WebViewClient());
                   web.setDownloadListener((u,ua,cd,mt,len)->{
-                      DownloadManager.Request r = new DownloadManager.Request(Uri.parse(u));
-                      r.setTitle(URLUtil.guessFileName(u,cd,mt));
-                      r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                      r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,URLUtil.guessFileName(u,cd,mt));
-                      ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
-                      Toast.makeText(this,"Download started",0).show();
+                      try {
+                          DownloadManager.Request req = new DownloadManager.Request(Uri.parse(u));
+                          req.setTitle(URLUtil.guessFileName(u,cd,mt));
+                          req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                          req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(u,cd,mt));
+                          ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(req);
+                          Toast.makeText(this,"Download started",Toast.LENGTH_SHORT).show();
+                      } catch(Exception ex) {
+                          Toast.makeText(this,"Download failed: "+ex.getMessage(),Toast.LENGTH_LONG).show();
+                      }
                   });
                   root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-                  go.setOnClickListener(v->open());
-                  url.setOnEditorActionListener((v,a,e)->{open();return true;});
+                  adView = new AdView(this);
+                  adView.setAdUnitId("ca-app-pub-3940256099942544/9214589741");
+                  adView.setAdSize(AdSize.BANNER);
+                  root.addView(adView,new LinearLayout.LayoutParams(-1,-2));
                   setContentView(root);
-                  web.loadUrl("https://www.google.com");
+                  adView.loadAd(new AdRequest.Builder().build());
+                  web.loadUrl("https://mrthilina.github.io/DOWNLOADX/");
               }
-              void open() {
-                  String s=url.getText().toString().trim();
-                  if(!s.startsWith("http://")&&!s.startsWith("https://")) s="https://"+s;
-                  web.loadUrl(s);
+              @Override public void onBackPressed() {
+                  if(web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
               }
-              public void onBackPressed() {
-                  if(web.canGoBack()) web.goBack(); else super.onBackPressed();
+              @Override protected void onDestroy() {
+                  if(adView != null) adView.destroy();
+                  if(web != null) web.destroy();
+                  super.onDestroy();
               }
           }
           EOF
