@@ -41,8 +41,14 @@ function addTorrent(source) {
   showStatus('Connecting… Looking for WebRTC-compatible peers.')
 
   try {
-    const torrent = client.add(source)
-    showStatus('Searching for browser-compatible peers and torrent metadata…')
+    const torrent = client.add(source, {
+      announce: [
+        'wss://tracker.webtorrent.dev',
+        'wss://tracker.novage.com.ua',
+        'wss://tracker.openwebtorrent.com'
+      ]
+    })
+    showStatus('Searching for peers via WebSocket trackers…')
 
     torrent.on('infoHash', () => {
       showStatus('Torrent found. Waiting for metadata…')
@@ -69,7 +75,7 @@ function addTorrent(source) {
       })
 
       torrent.on('warning', (error) => {
-        showStatus('Torrent warning: ' + error.message)
+        showStatus('Tracker/peer warning: ' + error.message + '. Trying other available trackers…')
       })
 
       torrent.files.forEach((file) => {
