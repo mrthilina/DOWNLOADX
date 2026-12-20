@@ -161,3 +161,37 @@ window.addEventListener('beforeunload', () => {
 }
 
 loadWebTorrent()
+
+function setupDirectDownload() {
+  const input = document.getElementById('directUrl')
+  const button = document.getElementById('startDirect')
+  const status = document.getElementById('status')
+  const downloads = document.getElementById('downloads')
+  if (!input || !button) return
+
+  button.addEventListener('click', () => {
+    const value = input.value.trim()
+    let parsed
+    try { parsed = new URL(value) } catch {
+      status.textContent = 'Please enter a valid http:// or https:// file URL.'
+      return
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      status.textContent = 'Only HTTP and HTTPS download links are supported.'
+      return
+    }
+
+    const link = document.createElement('a')
+    link.href = parsed.href
+    link.textContent = 'Open / save download'
+    link.rel = 'noopener'
+    link.target = '_blank'
+    link.style.display = 'block'
+    link.style.marginTop = '12px'
+    link.style.color = '#38d9ff'
+    downloads.replaceChildren(link)
+    status.textContent = 'Ready. Tap the link below to start downloading. The source website may require sign-in or may block downloads.'
+  })
+}
+
+setupDirectDownload()
