@@ -1,4 +1,13 @@
-const client = new window.WebTorrent()
+import WebTorrent from 'https://esm.sh/webtorrent@3.0.21/dist/webtorrent.min.js'
+
+const statusElement = document.getElementById('status')
+
+if (!WebTorrent) {
+  statusElement.textContent = 'WebTorrent library failed to load. Please refresh and try again.'
+  throw new Error('WebTorrent library unavailable')
+}
+
+const client = new WebTorrent()
 
 const magnetInput = document.getElementById('magnet')
 const torrentInput = document.getElementById('torrentFile')
@@ -25,8 +34,16 @@ function addTorrent(source) {
   showStatus('Connecting… Looking for WebRTC-compatible peers.')
 
   try {
-    client.add(source, (torrent) => {
-      showStatus('Connected: ' + (torrent.name || 'Torrent'))
+    const torrent = client.add(source)
+    showStatus('Searching for browser-compatible peers and torrent metadata…')
+
+    torrent.on('infoHash', () => {
+      showStatus('Torrent found. Waiting for metadata…')
+    })
+
+    torrent.on('metadata', () => {
+      showStatus('Torrent metadata received: ' + (torrent.name || 'Torrent'))
+      startButton.disabled = false
 
       torrent.on('download', () => {
         const percent = Math.round(torrent.progress * 100)
@@ -84,8 +101,20 @@ function addTorrent(source) {
         })
       })
 
+    })
+
+    torrent.on('error', (error) => {
+      showStatus('Torrent error: ' + error.message + '. This torrent may not have WebRTC peers.')
       startButton.disabled = false
     })
+
+    // Keep the button enabled so the user can retry after a timeout.
+    window.setTimeout(() => {
+      if (startButton.disabled) {
+        showStatus('Still waiting for peers. This torrent may only have UDP/TCP peers, which iPhone browsers cannot connect to.')
+        startButton.disabled = false
+      }
+    }, 20000)
   } catch (error) {
     showStatus('Could not start torrent: ' + error.message)
     startButton.disabled = false
