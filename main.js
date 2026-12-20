@@ -1,14 +1,21 @@
-import WebTorrent from 'https://esm.sh/webtorrent/dist/webtorrent.min.js'
-
 const statusElement = document.getElementById('status')
 
-if (!WebTorrent) {
-  statusElement.textContent = 'WebTorrent library failed to load. Please refresh and try again.'
-  throw new Error('WebTorrent library unavailable')
+async function loadWebTorrent() {
+  statusElement.textContent = 'Loading torrent engine…'
+  try {
+    const module = await import('https://esm.sh/webtorrent@3.0.21/dist/webtorrent.min.js')
+    const WebTorrent = module.default || module.WebTorrent
+    if (typeof WebTorrent !== 'function') {
+      throw new Error('WebTorrent module did not expose its client constructor')
+    }
+    startApp(new WebTorrent())
+  } catch (error) {
+    statusElement.textContent = 'Could not load torrent engine: ' + (error.message || String(error)) + '. Check internet connection and refresh.'
+    console.error(error)
+  }
 }
 
-const client = new WebTorrent()
-
+function startApp(client) {
 const magnetInput = document.getElementById('magnet')
 const torrentInput = document.getElementById('torrentFile')
 const startButton = document.getElementById('startTorrent')
@@ -145,3 +152,6 @@ client.on('error', (error) => {
 window.addEventListener('beforeunload', () => {
   client.destroy()
 })
+}
+
+loadWebTorrent()
