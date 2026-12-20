@@ -1,5 +1,6 @@
+import WebTorrent from 'webtorrent'
 
-const client = new window.WebTorrent()
+const client = new WebTorrent()
 
 const magnetInput = document.getElementById('magnet')
 const torrentInput = document.getElementById('torrentFile')
@@ -12,58 +13,92 @@ function showStatus(message) {
   statusText.textContent = message
 }
 
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  return (bytes / (1024 ** index)).toFixed(index === 0 ? 0 : 1) + ' ' + units[index]
+}
+
 function addTorrent(source) {
-  showStatus('Connecting to torrent...')
+  startButton.disabled = true
+  progressBar.value = 0
+  downloads.replaceChildren()
+  showStatus('Connecting… Looking for WebRTC-compatible peers.')
 
-  client.add(source, (torrent) => {
-    showStatus('Downloading: ' + torrent.name)
+  try {
+    client.add(source, (torrent) => {
+      showStatus('Connected: ' + (torrent.name || 'Torrent'))
 
-    torrent.on('download', () => {
-      progressBar.value = Math.round(torrent.progress * 100)
-      showStatus(
-        'Downloading: ' + torrent.name +
-        ' - ' + progressBar.value + '%'
-      )
-    })
-
-    torrent.on('done', () => {
-      progressBar.value = 100
-      showStatus('Download completed!')
-    })
-
-    torrent.files.forEach((file) => {
-      const item = document.createElement('div')
-      item.style.marginTop = '15px'
-      item.textContent = file.name
-      downloads.appendChild(item)
-
-      const link = document.createElement('a')
-      link.textContent = 'Save ' + file.name
-      link.style.display = 'block'
-      link.style.color = '#38d9ff'
-      link.style.marginTop = '8px'
-
-      item.appendChild(link)
-
-      file.getBlob((error, blob) => {
-        if (error) {
-          showStatus('File error: ' + error.message)
-          return
-        }
-
-        const url = URL.createObjectURL(blob)
-        link.href = url
-        link.download = file.name
+      torrent.on('download', () => {
+        const percent = Math.round(torrent.progress * 100)
+        progressBar.value = percent
+        showStatus(
+          'Downloading: ' + (torrent.name || 'Torrent') +
+          ' · ' + percent + '%' +
+          ' · ' + formatBytes(torrent.downloaded) +
+          ' / ' + formatBytes(torrent.length)
+        )
       })
+
+      torrent.on('done', () => {
+        progressBar.value = 100
+        showStatus('Download completed. Save your files below.')
+      })
+
+      torrent.on('warning', (error) => {
+        showStatus('Torrent warning: ' + error.message)
+      })
+
+      torrent.files.forEach((file) => {
+        const item = document.createElement('div')
+        item.style.marginTop = '15px'
+
+        const name = document.createElement('div')
+        name.textContent = file.name
+
+        const size = document.createElement('small')
+        size.textContent = formatBytes(file.length)
+        size.style.display = 'block'
+        size.style.color = '#aab7ca'
+        size.style.marginTop = '4px'
+
+        const link = document.createElement('a')
+        link.textContent = 'Preparing file…'
+        link.style.display = 'block'
+        link.style.color = '#38d9ff'
+        link.style.marginTop = '8px'
+
+        item.append(name, size, link)
+        downloads.appendChild(item)
+
+        file.getBlob((error, blob) => {
+          if (error) {
+            link.textContent = 'Could not prepare file'
+            showStatus('File error: ' + error.message)
+            return
+          }
+
+          const url = URL.createObjectURL(blob)
+          link.href = url
+          link.download = file.name
+          link.textContent = 'Save ' + file.name
+        })
+      })
+
+      startButton.disabled = false
     })
-  })
+  } catch (error) {
+    showStatus('Could not start torrent: ' + error.message)
+    startButton.disabled = false
+  }
 }
 
 startButton.addEventListener('click', () => {
   const magnet = magnetInput.value.trim()
 
-  if (!magnet.startsWith('magnet:')) {
-    showStatus('Enter a valid magnet link.')
+  if (!magnet.startsWith('magnet:?')) {
+    showStatus('Please enter a valid magnet link.')
     return
   }
 
@@ -71,10 +106,15 @@ startButton.addEventListener('click', () => {
 })
 
 torrentInput.addEventListener('change', () => {
-  const file = torrentInput.files[0]
+  const file = torrentInput.files && torrentInput.files[0]
   if (file) addTorrent(file)
 })
 
 client.on('error', (error) => {
-  showStatus('Error: ' + error.message)
+  showStatus('Torrent client error: ' + error.message)
+  startButton.disabled = false
+})
+
+window.addEventListener('beforeunload', () => {
+  client.destroy()
 })
