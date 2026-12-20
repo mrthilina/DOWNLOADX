@@ -1,4 +1,4 @@
-name: Deploy DOWNLOADX Website
+name: Deploy DOWNLOADX and WORLD DRIVE X
 
 on:
   push:
@@ -24,10 +24,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
+      - name: Install DOWNLOADX dependencies
         run: npm install
-      - name: Build website
+      - name: Build DOWNLOADX
         run: npm run build
+      - name: Install WORLD DRIVE X dependencies
+        working-directory: WORLD-DRIVE-X
+        run: npm install
+      - name: Build WORLD DRIVE X
+        working-directory: WORLD-DRIVE-X
+        run: npm run build
+      - name: Add WORLD DRIVE X to Pages output
+        run: |
+          mkdir -p dist/world-drive-x
+          cp -R WORLD-DRIVE-X/dist/. dist/world-drive-x/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
