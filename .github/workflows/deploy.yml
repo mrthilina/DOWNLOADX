@@ -38,6 +38,10 @@ jobs:
         run: |
           mkdir -p dist/world-drive-x
           cp -R WORLD-DRIVE-X/dist/. dist/world-drive-x/
+      - name: Add ELLO to Pages output
+        run: |
+          mkdir -p dist/ello
+          cp -R ELLO/. dist/ello/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
